@@ -1,10 +1,6 @@
-## 웹 서버 1단계 - index.html 응답
-### 구현 내용
-Thread 기반을 Concurrent 패키지를 사용하도록 변경.  
-Request Line에서 path를 분리하여 정적 파일의 내용을 반환하도록 함.
-### 공부 내용
-#### 스레드
-##### Synchronized
+# 웹 서버 1단계 - index.html 응답
+## 스레드
+### Synchronized
 synchronized는 여러 스레드가 동시에 공유 자원에 접근할 때 발생할 수 있는 문제를 막기 위해 사용한다.  
 synchronized는 크게 메서드 전체 또는 코드 블록에 사용할 수 있다.  
 
@@ -20,19 +16,19 @@ Spring Web MVC는 기본적으로 스레드-기반 요청 처리 모델이다.
 비동기 + 논블로킹 처리 모델은 스레드는 요청만 받고, 처리는 다른 스레드에게 넘기고 바로 해제되어, 최적화가 좋다.  
 비동기 + 논블로킹을 하면 다른 스레드에게 작업을 시키고 다시 요청을 받으러 갈 수 있다.  
 
-##### 비동기 + 블로킹 vs 동기
+### 비동기 + 블로킹 vs 동기
 비동기를 해도 블로킹이면 다음 코드를 실행할 수 없는데, 동기랑 무엇이 다를까? 
 개발자 입장에서는 비동기를 해도 블로킹이면 어차피 다음 코드를 실행할 수 없는 것은 같지만, 동기는 해당 작업을 직접 실행하는 것이고, 비동기는 해당 작업을 다른 스레드에 위임하는 것이다.  
 즉, 작업 실행의 주체가 다르고, 비동기 + 블로킹은 논블로킹으로 바꾸기 쉽고, 다른 스레드에게 넘긴 작업을 또 여러 스레드에서 병렬로 처리하도록 하여 빠르게 작업을 완료하도록 할수도 있다.  
 
-##### 스레드의 종료
+### 스레드의 종료
 직접 생성한 Thread는 run() 메서드가 끝나는 순간 종료되고, 더 이상 참조하지 않으면 GC(가비지 컬렉션) 대상이 돼서 자동으로 제거된다.  
 
 > Q : 스레드를 실행시켜놓고, 참조를 없애면 GC 대상이 되는거야?   
 > A: 스레드가 실행 중이면, JVM 내부에서 "그 스레드를 관리하기 위한 참조"가 이미 존재하고 있기 때문에 GC 대상이 되지 않는다.    
 > 스레드의 실행이 끝나고, 참조도 없어져야 GC 대상이 된다.    
 
-##### WAS에서의 스레드 풀 개수
+### WAS에서의 스레드 풀 개수
 WAS에서 스레드 풀에서 명시적으로 몇개의 스레드를 사용할 것인지를 정할 수 있다.  
 >Q : 스레드 풀에서 몇 개의 스레드를 사용하는게 좋을까?  
 > A : 작은 규모 WAS에서는 10~50개 사이에서 시작하는 게 안전하고, 서비스 특성 따라 성능 측정 후 점진적 조정이 가장 현명한 방식이야  
@@ -42,13 +38,13 @@ WAS에서 스레드 풀에서 명시적으로 몇개의 스레드를 사용할 �
 > "측정 → 분석 → 조정 → 다시 측정" 이걸 반복하면서 가장 효율적인 스레드 풀 크기를 찾아갈 수 있음.  
 이 과정을 흔히 성능 프로파일링(performance profiling) 또는 **성능 튜닝(performance tuning)**이라고 부른다.    
 
-#### Socket
-##### 자바 소켓
+## Socket
+### 자바 소켓
 소켓이란?  
 네트워크 통신을 위한 양 끝단의 연결 지점으로, 소켓은 네트워크를 통해 데이터를 주고받기 위한 통신의 출입구라고 보면 된다.  
 흔히 말하는 "클라이언트-서버 통신"에서, 서로 다른 컴퓨터 간에 데이터를 주고받기 위한 연결점이다.  
 
-##### ServerSocket
+### ServerSocket
 서버 쪽에서 사용되는 소켓으로, 클라이언트의 연결 요청을 기다리고(=listen), 요청이 오면 연결을 수락(=accept)하는 역할을 한다.  
 그 다음에는 실제 데이터 송수신을 위한 Socket 객체를 만들어 주고, 실제 통신은 그 Socket 객체를 통해 한다.  
 ```java
@@ -56,7 +52,7 @@ ServerSocket server = new ServerSocket(8080); // 8080번 포트에서 대기
 Socket client = server.accept(); // 클라이언트가 연결하면 여기서 멈췄다가 연결 수락
 ```
 
-##### Socket
+### Socket
 클라이언트와 서버 양쪽 모두에서 사용되는, 실제로 데이터를 주고받는 통신 도구이다.  
 Socket 객체를 통해 입력 스트림(InputStream), **출력 스트림(OutputStream)**을 열어서 데이터를 주고받는다.  
 
@@ -111,7 +107,7 @@ try (ServerSocket listenSocket = new ServerSocket(port)) {
 }
 ```
 
-##### read(), write()
+### read(), write()
 ```java
 // in은 InputStream
 BufferedReader br = new BufferedReader(new InputStreamReader(in, "UTF-8"));
@@ -120,19 +116,19 @@ BufferedReader br = new BufferedReader(new InputStreamReader(in, "UTF-8"));
 BufferedReader는 InputStreamReader에서 읽은 문자를 버퍼링하여 한 번에 많은 데이터를 읽을 수 있게 도와주는 클래스다.  
 기본적으로 readLine()을 사용하면 한 줄씩 읽게 되어, 줄 단위로 데이터를 처리할 수 있게 된다.  
 
-###### read() 메서드
+#### read() 메서드
 InputStream의 read() 메서드는 바이트 단위로 데이터를 읽는 메서드다. 
 블로킹 방식으로 동작하며, 데이터가 준비될 때까지 기다린다.  
 read()는 한 번에 한 바이트씩 읽고, 0 또는 -1을 리턴할 때까지 대기함.  
 
-###### readLine() 메서드
+#### readLine() 메서드
 BufferedReader의 readLine() 메서드는 줄 단위로 데이터를 읽는 메서드다.  
 블로킹 방식으로 동작하지만, 줄 끝(\r\n)을 만날 때까지 대기한다.  
 클라이언트가 보내지 않으면, readLine()은 줄 끝인 \r\n을 만나기 전까지 계속 대기한다.  
 
 클라이언트가 데이터를 보내지 않으면 read()와 readLine()은 모두 블로킹 상태로 대기할 수밖에 없다.  
 
-###### write() 메서드
+#### write() 메서드
 OutputStream의 write() 메서드는 데이터를 송신하는 데 사용된다.  
 
 블로킹 방식으로 동작하며, 전송할 데이터를 보내기 전까지 기다린다.  
@@ -140,7 +136,7 @@ OutputStream의 write() 메서드는 데이터를 송신하는 데 사용된다.
 
 상대방이 데이터를 받을 준비가 되지 않으면, write()는 데이터를 보낼 때까지 대기할 수 있다.  
 
-###### DataOutputStream
+#### DataOutputStream
 DataOutputStream은 자바에서 바이너리 데이터를 효율적으로 전송하기 위한 출력 스트림 클래스로 사용된다.  
 
 기본 OutputStream은 바이트 단위로만 데이터를 전송하기 때문에, 문자, 정수, 부동소수점 숫자 등을 다루는 데 불편할 수 있다.  
@@ -162,7 +158,7 @@ writeChar(int v): 단일 char 값을 전송
 
 DataOutputStream은 버퍼링되기 때문에, write가 전부 끝났으면 항상 flush()메서드로 버퍼를 강제로 전송해야한다.  
 
-#### 정적 파일 전달
+## 정적 파일 전달
 ```java
 Path filePath = Paths.get("./src/main/resources/static" + url);
 byte[] body = Files.readAllBytes(filePath);
@@ -200,15 +196,15 @@ MyApp.jar
 A : 전체 파일을 한 번에 읽어오는 방식 (readAllBytes())도 있지만, 큰 파일을 메모리로 한 번에 읽는 것은 비효율적일 수 있다.    
 대신 스트림을 사용하면 파일을 한 번에 작은 부분씩 읽고 필요한 데이터만 점진적으로 메모리에 로드할 수 있다.    
 
-#### Accept, Content-Type 헤더
-###### Accept 헤더
+## Accept, Content-Type 헤더
+### Accept 헤더
 클라이언트가 서버에 보내는 HTTP 요청 헤더 중 하나로, 클라이언트가 **어떤 미디어 타입(콘텐츠 유형)**의 응답을 받아들일 수 있는지를 서버에 알립니다.  
 예시:
 `Accept: text/html, application/xhtml+xml, application/xml;q=0.9, */*;q=0.8`
 q 파라미터(품질 값)를 통해 선호도를 표현할 수 있습니다.  
 
 서버는 클라이언트가 요청한 자원의 응답을 생성할 때, Accept 헤더에 명시된 미디어 타입 중 하나로 응답을 제공하려고 합니다.  
-##### Content-Type 헤더
+### Content-Type 헤더
 HTTP 요청이나 응답의 **본문(body)**에 담긴 데이터의 미디어 타입을 명시합니다.  
 예시:  
 `Content-Type: text/html; charset=UTF-8`  
