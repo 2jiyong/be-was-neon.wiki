@@ -7,7 +7,7 @@ synchronized는 크게 메서드 전체 또는 코드 블록에 사용할 수 �
 synchronized는 메서드 자체에 락을 거는 게 아니라, 객체에 락을 거는 것으로, 해당 객체의 synchronized 메서드에 이미 누군가 접근해 있다면, 접근할 수 없게 한다.  
 그래서 해당 객체의 다른 synchronized 메서드에도 접근할 수 없다.(해당 객체에 락이 걸려 있으므로)
 
-##### Spring Web MVC에서 스레드
+### Spring Web MVC에서 스레드
 Spring Web MVC는 기본적으로 스레드-기반 요청 처리 모델이다. 
 클라이언트 A → 톰캣 → DispatcherServlet → Controller 으로 각 요청마다 스레드가 따로 동작한다.  
 모든 작업이 끝날 때까지 그 스레드 점유하기 때문에, 사용자 수 = 스레드 수가 된다.  
